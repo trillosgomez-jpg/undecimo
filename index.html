@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pensamiento Computacional y Arquitectura Modular - Grado 11°</title>
+    <style>
+        /* ==========================================================================
+           1. VARIABLES DE DISEÑO (PALETA ALTO CONTRASTE - APTO PARA PROYECTOR)
+           ========================================================================== */
+        :root {
+            --color-bg-main: #0b111e;
+            --color-bg-card: #151f32;
+            --color-bg-input: #1e293b;
+            --color-primary: #00f0ff;
+            --color-secondary: #bd93f9;
+            --color-success: #50fa7b;
+            --color-error: #ff5555;
+            --color-warning: #ffb86c;
+            --color-text-main: #f8f8f2;
+            --color-text-muted: #6272a4;
+            --color-focus-outline: #ff79c6;
+        }
+
+        /* ESTILOS BASE */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--color-bg-main);
+            color: var(--color-text-main);
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+
+        /* INDICADOR DE ENFOQUE ACCESIBLE */
+        *:focus-visible {
+            outline: 3px solid var(--color-focus-outline);
+            outline-offset: 3px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ==========================================================================
+           2. COMPONENTES ESTRUCTURALES DEL RECURSO DIGITAL
+           ========================================================================== */
+        .header-clase {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--color-bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border-bottom: 4px solid var(--color-primary);
+            margin-bottom: 20px;
+        }
+
+        .header-clase__title {
+            font-size: 1.2rem;
+            color: var(--color-primary);
+        }
+
+        .header-clase__badge {
+            background: var(--color-secondary);
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .progress-bar-container {
+            background: var(--color-bg-input);
+            height: 8px;
+            border-radius: 4px;
+            width: 100%;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            height: 100%;
+            width: 14.28%;
+            transition: width 0.3s ease;
+        }
+
+        /* NAVEGACIÓN ENTRE PANTALLAS */
+        .slide-section {
+            display: none;
+        }
+
+        .slide-section--active {
+            display: block;
+        }
+
+        /* TARJETAS DE CONTENIDO */
+        .card-edu {
+            background: var(--color-bg-card);
+            border: 1px solid #22314d;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .card-edu__title {
+            color: var(--color-primary);
+            margin-bottom: 15px;
+            font-size: 1.6rem;
+            border-left: 5px solid var(--color-secondary);
+            padding-left: 10px;
+        }
+
+        /* CAJAS CONCEPTUALES */
+        .concept-definition {
+            background: #1a2333;
+            border-left: 4px solid var(--color-primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .concept-definition__term {
+            font-weight: bold;
+            color: var(--color-warning);
+        }
+
+        .input-select {
+            background: var(--color-bg-input);
+            color: var(--color-success);
+            border: 1px dashed var(--color-primary);
+            border-radius: 4px;
+            padding: 5px;
+            font-family: monospace;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* BLOQUES DE EXPOSICIÓN DE CÓDIGO */
+        .code-block {
+            background: #090e18;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            border-radius: 6px;
+            overflow-x: auto;
+            color: #f8f8f2;
+            line-height: 1.5;
+            margin: 15px 0;
+            user-select: none; /* Deshabilita la selección para forzar la transcripción manual */
+        }
+
+        .code-kw { color: #ff79c6; font-weight: bold; }
+        .code-fn { color: #50fa7b; }
+        .code-str { color: #f1fa8c; }
+        .code-var { color: #bd93f9; }
+        .code-comment { color: #6272a4; font-style: italic; }
+
+        /* SECCIÓN DEL SIMULADOR */
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .simulator-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .simulator-display {
+            background: #05080f;
+            border: 3px solid var(--color-bg-input);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 180px;
+            text-align: center;
+        }
+
+        .simulator-indicator {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .simulator-indicator--normal {
+            background: var(--color-success);
+            box-shadow: 0 0 15px var(--color-success);
+        }
+
+        .simulator-indicator--alert {
+            background: var(--color-error);
+            box-shadow: 0 0 15px var(--color-error);
+        }
+
+        .slider-control {
+            width: 100%;
+            margin: 15px 0;
+            accent-color: var(--color-primary);
+        }
+
+        .terminal-output {
+            background: #000;
+            font-family: monospace;
+            padding: 12px;
+            border-radius: 4px;
+            height: 110px;
+            overflow-y: auto;
+            color: #a4ffff;
+            font-size: 0.9rem;
+            white-space: pre-line;
+        }
+
+        /* PREGUNTAS DE ANÁLISIS */
+        .analysis-box {
+            background: #111a2e;
+            border: 1px solid #22314d;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .analysis-box__title {
+            color: var(--color-warning);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analysis-list {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .analysis-list li strong {
+            color: var(--color-primary);
+        }
+
+        /* BOTONES */
+        .btn-edu {
+            background: var(--color-primary);
+            color: #0b111e;
+            font-weight: bold;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn-edu:hover { opacity: 0.9; }
+        .btn-edu--secondary { background: var(--color-bg-input); color: var(--color-text-main); border: 1px solid var(--color-text-muted); }
+        .btn-edu--accent { background: var(--color-secondary); color: #000; }
+
+        .feedback-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 4px;
+            display: none;
+            font-weight: bold;
+        }
+
+        /* BARRA FIJA DE CONTROLES INFERIORES */
+        .nav-footer {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 80px;
+            background: var(--color-bg-card);
+            border-top: 2px solid #22314d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header-clase">
+            <div>
+                <h1 class="header-clase__title" id="txtMomentoActual">Momento: Introducción</h1>
+                <p style="font-size:0.85rem; color:var(--color-text-muted)">Tecnología e Informática - Grado 11°</p>
+            </div>
+            <span class="header-clase__badge" id="lblBadgeMomento">Inicio</span>
+        </header>
+
+        <div class="progress-bar-container" role="progressbar" aria-valuemin="1" aria-valuemax="7" id="progressBar">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+
+        <main>
+            <section id="slide-1" class="slide-section slide-section--active">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Lógica Estructurada y Descomposición Computacional</h2>
+                    <p>Bienvenido al entorno interactivo de aprendizaje para Grado 11°. Hoy avanzaremos en el análisis sistémico de problemas comunitarios integrando variables complejas y programación de funciones modulares.</p>
+                    
+                    <div class="concept-definition">
+                        <p><span class="concept-definition__term">Propósito Central de la Sesión:</span> Desarrollar en el estudiante la capacidad de identificar, analizar y descomponer problemas complejos del entorno, reconociendo sus causas, efectos y variables involucradas, con base para la formulación de soluciones tecnológicas informadas, mediante el uso de programación estructurada y modular.</p>
+                    </div>
+
+                    <h3 style="margin-top:20px; margin-bottom:10px; color: var(--color-secondary);">Acuerdos de Ingeniería en el Aula:</h3>
+                    <ul>
+                        <li>Participación activa fundamentada en el análisis lógico.</li>
+                        <li>Colaboración equitativa en la solución y auditoría de algoritmos.</li>
+                        <li>Registro claro de variables y funciones en los cuadernos de apuntes.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="slide-2" class="slide-section">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Exploración: Anatomía de un Problema Complejo</h2>
+                    <p>Las soluciones informáticas que impactan nuestro entorno no operan de forma lineal simple; procesan escenarios dinámicos del mundo real de forma concurrente.</p>
+                    
+                    <div class="concept-definition">
+                        <p><span class="concept-definition__term">¿Qué es un Problema Complejo?</span> A diferencia de las tareas simples que se mitigan con un único paso lógico, un problema complejo está condicionado por múltiples factores interconectados, carece de una respuesta obvia o única y exige subdividirse para ser comprendido por una computadora.</p>
+                    </div>
+
+                    <div style="margin-top:20px;">
+                        <h3>Pregunta de Apertura para Debate:</h3>
+                        <p style="font-style: italic; color: var(--color-warning);">¿De qué manera crees que una plataforma digital coordina diferentes flujos de información en tiempo real para evitar fallas críticas, por ejemplo, en el transporte escolar o en el aforo de un establecimiento?</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="slide-3" class="slide-section">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Estructuración: Dimensiones de Datos y Modularidad</h2>
+                    <p>Para abordar un reto sistémico a través del pensamiento computacional, debemos aplicar la <strong>Descomposición</strong> y clasificar la información según su naturaleza:</p>
+
+                    <div class="concept-definition">
+                        <p><span class="concept-definition__term">Mapeo de Variables del Entorno:</span></p>
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li><strong>Sociales:</strong> Comportamientos de los usuarios, cantidad de personas afectadas, horarios de entrada, aforos.</li>
+                            <li><strong>Económicas:</strong> Costos operativos, tarifas aplicadas, multas financieras por desperdicio, presupuestos.</li>
+                            <li><strong>Tecnológicas:</strong> Lectura de datos, estados de automatización, limitantes físicas de almacenamiento o sensores.</li>
+                        </ul>
+                    </div>
+
+                    <div class="concept-definition">
+                        <p><span class="concept-definition__term">La Solución Modular (Funciones):</span> Un subprograma o función es un fragmento de código autónomo diseñado para cumplir una única labor dentro del sistema. Recibe parámetros específicos, realiza un proceso interno y retorna una respuesta aislada, permitiendo mantener el software limpio y libre de duplicaciones.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="slide-4" class="slide-section">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Entrenamiento: Arquitectura de Funciones en Pseudocódigo</h2>
+                    <p>Analicemos un caso de la planeación: <strong>El Control de Uso Excesivo de Tecnología Celular</strong>. Completa la estructura modular del algoritmo seleccionando los identificadores correspondientes.</p>
+                    
+                    <div class="code-block" id="interactiveCodeBlock">
+                        <p><span class="code-kw">Funcion</span> 
+                            <select id="selectDeclaraFuncion" class="input-select" aria-label="Declarar función secundaria">
+                                <option value="incorrecto">--?</option>
+                                <option value="correcto">evaluarUso</option>
+                                <option value="incorrecto">Algoritmo</option>
+                            </select>(horas)
+                        </p>
+                        <p style="margin-left:20px;"><span class="code-kw">Si</span> horas &gt; 5 <span class="code-kw">Entonces</span></p>
+                        <p style="margin-left:40px;"><span class="code-fn">Escribir</span> <span class="code-str">"Alerta: Uso excesivo del dispositivo"</span></p>
+                        <p style="margin-left:20px;"><span class="code-kw">Sino</span></p>
+                        <p style="margin-left:40px;"><span class="code-fn">Escribir</span> <span class="code-str">"Estado de uso controlado y moderado"</span></p>
+                        <p style="margin-left:20px;"><span class="code-kw">FinSi</span></p>
+                        <p><span class="code-kw">FinFuncion</span></p>
+                        <br>
+                        <p><span class="code-kw">Algoritmo</span> MonitoreoBienestar</p>
+                        <p style="margin-left:20px;"><span class="code-fn">Escribir</span> <span class="code-str">"Ingrese las horas registradas por el usuario:"</span></p>
+                        <p style="margin-left:20px;"><span class="code-fn">Leer</span> <span class="code-var">horas_usuario</span></p>
+                        <p style="margin-left:20px;"><span class="code-comment">// Invocación correcta del módulo secundario:</span></p>
+                        <p style="margin-left:20px;">
+                            <select id="selectInvocaFuncion" class="input-select" aria-label="Invocación de la función">
+                                <option value="incorrecto">--?</option>
+                                <option value="incorrecto">Leer horas_usuario</option>
+                                <option value="correcto">evaluarUso(horas_usuario)</option>
+                            </select>
+                        </p>
+                        <p><span class="code-kw">FinAlgoritmo</span></p>
+                    </div>
+
+                    <button class="btn-edu btn-edu--accent" id="btnValidarCodigo">Auditar Estructura Modular</button>
+                    <div id="feedbackReto" class="feedback-message"></div>
+
+                    <div class="analysis-box">
+                        <h3 class="analysis-box__title">📝 Análisis de Arquitectura (Registra en tu cuaderno):</h3>
+                        <ol class="analysis-list">
+                            <li>¿Qué diferencia encuentras entre la variable local <strong>horas</strong> dentro de la función y la variable <strong>horas_usuario</strong> del algoritmo principal?</li>
+                            <li>¿Por qué es útil separar la lógica de la evaluación en una <code>Funcion</code> en lugar de escribir todo dentro del bloque principal? Piensa en qué pasaría si tuvieras que evaluar a 50 estudiantes.</li>
+                            <li>Si el usuario introduce exactamente el número <strong>5</strong>, ¿cuál de los dos mensajes imprimirá el sistema y por qué? Explica basándote en el operador relacional utilizado.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="slide-5" class="slide-section">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Práctica: Laboratorio de Control de Variables Simultáneas</h2>
+                    <p>Manipula las variables tecnológicas, sociales y económicas de dos entornos descritos en los talleres del aula: <strong>Consumo Mensual de Agua</strong> y <strong>Control del Parqueadero Inteligente</strong>.</p>
+                    
+                    <div class="simulator-grid">
+                        <div style="background: #111a2e; padding: 15px; border-radius: 6px;">
+                            <h3 style="color:var(--color-primary); margin-bottom:15px;">Parámetros del Sistema</h3>
+                            
+                            <div style="margin-bottom: 20px;">
+                                <label for="rangeCarros" style="font-weight:bold; display:block;">
+                                    Aforo Parqueadero: <span id="valCarros" style="color:var(--color-secondary)">25</span> vehículos ocupados
+                                </label>
+                                <input type="range" id="rangeCarros" min="10" max="65" value="25" class="slider-control">
+                                <span style="font-size:0.8rem; color:var(--color-text-muted)">Condición de frontera crítica: Carros >= 50</span>
+                            </div>
+
+                            <div>
+                                <label for="rangeAgua" style="font-weight:bold; display:block;">
+                                    Consumo registrado de Agua: <span id="valAgua" style="color:var(--color-secondary)">20</span> metros cúbicos
+                                </label>
+                                <input type="range" id="rangeAgua" min="5" max="45" value="20" class="slider-control">
+                                <span style="font-size:0.8rem; color:var(--color-text-muted)">Umbral ecológico de cobro por exceso: > 30 m³</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="simulator-display">
+                                <div class="simulator-indicator simulator-indicator--normal" id="simIndicador"></div>
+                                <h3 id="simTerminalTitle" style="margin-bottom: 5px;">Módulos en Rango Normal</h3>
+                                <p id="simTerminalDesc" style="color:var(--color-text-muted); font-size:0.9rem;">El sistema está operando bajo parámetros estables.</p>
+                            </div>
+                            
+                            <h4 style="margin-top: 15px; margin-bottom: 5px; font-size: 0.9rem;">Depuración por Consola (Salida Lógica)</h4>
+                            <div class="terminal-output" id="simTerminalLog">
+                                [SYS] Monitoreando variables concurrentes...
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-box">
+                        <h3 class="analysis-box__title">📝 Registro de Bitácora (Registra en tu cuaderno):</h3>
+                        <ol class="analysis-list">
+                            <li>Mueve la barra del <strong>Aforo Parqueadero</strong> poco a poco. ¿En qué valor exacto cambia el indicador visual a color rojo y qué mensaje describe la telemetría de la consola?</li>
+                            <li>Regresa el aforo a un estado seguro y ahora mueve la barra de <strong>Consumo de Agua</strong>. ¿Qué ocurre en el sistema cuando superas los 30 metros cúbicos?</li>
+                            <li>¿Qué sucede si colocas <strong>ambas barras</strong> en sus valores máximos simultáneamente? Explica de qué manera el software procesa y combina estas dos alertas diferentes para proteger los recursos y el espacio de la institución.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <section id="slide-6" class="slide-section">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Bitácora de Repaso: Estructuras y Comandos en PSeInt</h2>
+                    <p>Antes de pasar al entorno de desarrollo en tus computadores, recuerda las reglas de escritura fundamentales de PSeInt:</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div style="background: #0f1626; padding: 15px; border-radius: 6px; border-left: 3px solid var(--color-warning);">
+                            <h3 style="color: var(--color-warning); font-size: 1.1rem; margin-bottom: 8px;">Comandos Esenciales</h3>
+                            <p style="font-size:0.95rem; margin-bottom: 6px;"><code class="code-kw">Definir</code> var <code class="code-kw">Como</code> Entero/Real/Caracter; <br><span style="color:var(--color-text-muted)">Inicializa la variable en la memoria del programa.</span></p>
+                            <p style="font-size:0.95rem; margin-bottom: 6px;"><code class="code-kw">Escribir</code> "Texto"; <br><span style="color:var(--color-text-muted)">Muestra información en la interfaz de pantalla.</span></p>
+                            <p style="font-size:0.95rem;"><code class="code-kw">Leer</code> var; <br><span style="color:var(--color-text-muted)">Captura la entrada de datos enviada por el teclado.</span></p>
+                        </div>
+                        <div style="background: #0f1626; padding: 15px; border-radius: 6px; border-left: 3px solid var(--color-primary);">
+                            <h3 style="color: var(--color-primary); font-size: 1.1rem; margin-bottom: 8px;">Reglas Estructuradas</h3>
+                            <ul style="margin-left: 20px; font-size: 0.9rem; line-height: 1.6;">
+                                <li><strong>Ubicación de Funciones:</strong> En PSeInt, todas las sub-funciones o módulos auxiliares se deben declarar estrictamente <strong>por encima</strong> o fuera del bloque del <code class="code-kw">Algoritmo</code> principal.</li>
+                                <li><strong>Identación:</strong> Respeta la sangría interna de las condicionales para detectar fallos rápidamente.</li>
+                                <li><strong>Variables:</strong> Evita espacios en los nombres de variables (ej: usa <code>minutos_tarde</code>).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="slide-7" class="slide-section">
+                <div class="card-edu">
+                    <h2 class="card-edu__title">Transferencia: Práctica en PSeInt por Parejas</h2>
+                    <p style="margin-bottom: 15px; color: var(--color-warning); font-weight: bold;">⚠️ NOTA IMPORTANTE: Para este ejercicio las funciones de copiar y pegar están deshabilitadas en la caja de presentación. Debes transcribir el código línea por línea en tu entorno de PSeInt. Escribir el código entrena tu atención al detalle y tu memoria sintáctica.</p>
+                    
+                    <div class="code-block">
+                        <p><span class="code-kw">Funcion</span> evaluarTransporte(minutosTarde)</p>
+                        <p style="margin-left: 20px;"><span class="code-kw">Si</span> minutosTarde &gt; 15 <span class="code-kw">Entonces</span></p>
+                        <p style="margin-left: 40px;"><span class="code-fn">Escribir</span> <span class="code-str">"ESTADO CRÍTICO: Desplegar contingencia logística en la institución."</span></p>
+                        <p style="margin-left: 20px;"><span class="code-kw">Sino</span></p>
+                        <p style="margin-left: 40px;"><span class="code-fn">Escribir</span> <span class="code-str">"ESTADO TOLERABLE: Retraso menor detectado en la ruta."</span></p>
+                        <p style="margin-left: 20px;"><span class="code-kw">FinSi</span></p>
+                        <p><span class="code-kw">FinFuncion</span></p>
+                        <br>
+                        <p><span class="code-kw">Algoritmo</span> GestionRutasEscolares</p>
+                        <p style="margin-left: 20px;"><span class="code-kw">Definir</span> <span class="code-var">retraso_detectado</span> <span class="code-kw">Como Entero</span>;</p>
+                        <p style="margin-left: 20px;"><span class="code-fn">Escribir</span> <span class="code-str">"Ingrese los minutos de retraso informados por el conductor:"</span>;</p>
+                        <p style="margin-left: 20px;"><span class="code-fn">Leer</span> <span class="code-var">retraso_detectado</span>;</p>
+                        <p style="margin-left: 20px;">evaluarTransporte(<span class="code-var">retraso_detectado</span>);</p>
+                        <p><span class="code-kw">FinAlgoritmo</span></p>
+                    </div>
+
+                    <div class="concept-definition" style="background:#1d152b; border-left-color: var(--color-secondary);">
+                        <h3 style="color: var(--color-secondary); margin-bottom: 8px;">Guía de Laboratorio y Reto de Pensamiento Computacional:</h3>
+                        <p style="font-size: 0.95rem; margin-bottom: 10px; line-height: 1.6;">Una vez que hayas escrito y verificado el funcionamiento inicial del algoritmo, ejecuta los siguientes cambios lógicos directamente en PSeInt:</p>
+                        
+                        <ol style="margin-left: 25px; font-size: 0.95rem; line-height: 1.8;">
+                            <li>
+                                <strong>Modificación de Frontera Lógica (Matemáticas):</strong> Modifica la línea de la condición del bloque <code>Si</code> para que la alerta de contingencia se dispare únicamente cuando el retraso sea <strong>mayor o exactamente igual a 15 minutos</strong>. Encuentra el operador matemático correcto para incluir este límite.
+                            </li>
+                            <li>
+                                <strong>Análisis de Entrada Lógica:</strong> Ejecuta el programa e introduce exactamente el número <strong>15</strong> antes y después de hacer la modificación. ¿Qué mensaje imprime en cada caso y por qué cambia el comportamiento del software?
+                            </li>
+                            <li>
+                                <strong>Reto de Expansión (Pensamiento Computacional):</strong> El colegio quiere cobrar una multa económica automática a la empresa de transportes de <strong>$2.500 pesos por cada minuto</strong> de retraso, pero sólo si el estado es crítico. Agrega una nueva instrucción matemática dentro del bloque condicional correspondiente para calcular e imprimir este valor utilizando operadores aritméticos.
+                            </li>
+                            <li>
+                                <strong>Conclusión Técnica:</strong> Añade al final de tu programa líneas utilizando comentarios (<code>//</code>) donde expliques con tus propias palabras qué importancia tiene para un programador definir con precisión matemática los límites o fronteras de una condición en un problema real.
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div style="background: var(--color-bg-input); padding: 15px; border-radius: 6px; margin-top: 15px; font-size: 0.9rem;">
+                        <strong>Estrategia de Co-evaluación:</strong> El docente validará el ejercicio revisando directamente la pantalla de tu computadora. Se comprobará que la sintaxis no contenga errores, que la modificación matemática funcione de manera exacta para el valor de frontera y que los comentarios reflejen una adecuada argumentación lógica.
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="nav-footer">
+            <button class="btn-edu btn-edu--secondary" id="btnNavegacionAtras" style="visibility: hidden;">Atrás</button>
+            <button class="btn-edu" id="btnNavegacionAdante">Siguiente &rarr;</button>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // CONTROL DE ESTADO GLOBAL DE DIAPOSITIVAS
+            let slideActual = 1;
+            const maxSlides = 7;
+
+            const datosMomentos = {
+                1: { texto: "Momento: Introducción y Acuerdos", badge: "Inicio" },
+                2: { texto: "Momento 1: Exploración de Casos Reales", badge: "Exploración" },
+                3: { texto: "Momento 2: Estructuración de Conceptos", badge: "Desarrollo" },
+                4: { texto: "Momento 2: Entrenamiento Guiado", badge: "Desarrollo" },
+                5: { texto: "Momento 2: Práctica en Laboratorio", badge: "Desarrollo" },
+                6: { texto: "Momento 2: Recordatorio de Sintaxis", badge: "Desarrollo" },
+                7: { texto: "Momento 3: Transferencia y Co-evaluación", badge: "Cierre" }
+            };
+
+            const txtMomentoActual = document.getElementById("txtMomentoActual");
+            const lblBadgeMomento = document.getElementById("lblBadgeMomento");
+            const progressBarFill = document.getElementById("progressBarFill");
+            const btnAtras = document.getElementById("btnNavegacionAtras");
+            const btnAdelante = document.getElementById("btnNavegacionAdante");
+
+            /**
+             * Cambia la sección activa del DOM actualizando la barra de progreso.
+             * @param {number} targetSlide - Índice del slide destino.
+             */
+            function cambiarSlide(targetSlide) {
+                if (targetSlide < 1 || targetSlide > maxSlides) return;
+
+                document.getElementById(`slide-${slideActual}`).classList.remove("slide-section--active");
+                document.getElementById(`slide-${targetSlide}`).classList.add("slide-section--active");
+
+                slideActual = targetSlide;
+
+                // Actualizar textos e indicadores
+                txtMomentoActual.innerText = datosMomentos[slideActual].texto;
+                lblBadgeMomento.innerText = datosMomentos[slideActual].badge;
+
+                const calculoPorcentaje = (slideActual / maxSlides) * 100;
+                progressBarFill.style.width = `${calculoPorcentaje}%`;
+                document.getElementById("progressBar").setAttribute("aria-valuenow", slideActual);
+
+                // Evaluar visibilidad de controles
+                btnAtras.style.visibility = (slideActual === 1) ? "hidden" : "visible";
+                
+                if (slideActual === maxSlides) {
+                    btnAdelante.innerText = "Finalizar Sesión";
+                    btnAdelante.classList.add("btn-edu--accent");
+                } else {
+                    btnAdelante.innerText = "Siguiente →";
+                    btnAdelante.classList.remove("btn-edu--accent");
+                }
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            btnAdelante.addEventListener("click", () => {
+                if (slideActual === maxSlides) {
+                    alert("¡Sesión concluida! La agenda pedagógica y el laboratorio práctico de PSeInt para Grado 11° han finalizado exitosamente.");
+                } else {
+                    cambiarSlide(slideActual + 1);
+                }
+            });
+
+            btnAtras.addEventListener("click", () => {
+                cambiarSlide(slideActual - 1);
+            });
+
+            // AUDITORÍA INTERACTIVA DEL CÓDIGO (DIAPOSITIVA 4)
+            const btnValidar = document.getElementById("btnValidarCodigo");
+            const selectDeclara = document.getElementById("selectDeclaraFuncion");
+            const selectInvoca = document.getElementById("selectInvocaFuncion");
+            const feedbackReto = document.getElementById("feedbackReto");
+
+            btnValidar.addEventListener("click", () => {
+                feedbackReto.style.display = "block";
+
+                if (selectDeclara.value === "correcto" && selectInvoca.value === "correcto") {
+                    feedbackReto.style.background = "rgba(80, 250, 123, 0.15)";
+                    feedbackReto.style.border = "1px solid var(--color-success)";
+                    feedbackReto.style.color = "var(--color-success)";
+                    feedbackReto.innerText = "¡Excelente arquitectura! Declaraste la función con el identificador formal 'evaluarUso' e invocaste el módulo enviándole la variable real capturada en el algoritmo principal.";
+                    
+                    selectDeclara.style.color = "var(--color-success)";
+                    selectInvoca.style.color = "var(--color-success)";
+                } else {
+                    feedbackReto.style.background = "rgba(255, 85, 85, 0.15)";
+                    feedbackReto.style.border = "1px solid var(--color-error)";
+                    feedbackReto.style.color = "var(--color-error)";
+                    feedbackReto.innerText = "Error de acoplamiento lógico. Recuerda que el nombre definido al declarar la función debe invocarse de manera exacta pasándole la variable requerida como parámetro.";
+                }
+            });
+
+            // EJECUCIÓN DINÁMICA DEL SIMULADOR MULTIVARIABLE (DIAPOSITIVA 5)
+            const rangeCarros = document.getElementById("rangeCarros");
+            const rangeAgua = document.getElementById("rangeAgua");
+            const valCarros = document.getElementById("valCarros");
+            const valAgua = document.getElementById("valAgua");
+            
+            const simIndicador = document.getElementById("simIndicador");
+            const simTerminalTitle = document.getElementById("simTerminalTitle");
+            const simTerminalDesc = document.getElementById("simTerminalDesc");
+            const simTerminalLog = document.getElementById("simTerminalLog");
+
+            function refrescarSimulador() {
+                const carros = parseInt(rangeCarros.value);
+                const agua = parseInt(rangeAgua.value);
+
+                valCarros.innerText = carros;
+                valAgua.innerText = agua;
+
+                let criticoCarros = carros >= 50; 
+                let criticoAgua = agua > 30;     
+
+                let bitacoraLog = `[MÓDULO INTERNO PARQUEADERO] -> Evaluando aforo. Estado actual: ${carros} celdas.\n`;
+                bitacoraLog += `[MÓDULO INTERNO CONSUMO AGUA] -> Evaluando caudal. Estado actual: ${agua} m³.\n`;
+
+                if (criticoCarros || criticoAgua) {
+                    simIndicador.className = "simulator-indicator simulator-indicator--alert";
+                    simTerminalTitle.innerText = "Alerta Lógica Desplegada";
+                    simTerminalTitle.style.color = "var(--color-error)";
+                    
+                    let cadenaAlerta = "";
+                    if (criticoCarros) {
+                        cadenaAlerta += "Aforo de parqueadero colapsado. ";
+                        bitacoraLog += `[FALLO] Módulo Parqueadero retornó bandera crítica (carros >= 50).\n`;
+                    }
+                    if (criticoAgua) {
+                        cadenaAlerta += "Sobrecosto ecológico activado por exceso de consumo.";
+                        bitacoraLog += `[FALLO] Módulo Agua superó el umbral seguro (> 30 m³).\n`;
+                    }
+                    simTerminalDesc.innerText = cadenaAlerta;
+                } else {
+                    simIndicador.className = "simulator-indicator simulator-indicator--normal";
+                    simTerminalTitle.innerText = "Módulos en Rango Normal";
+                    simTerminalTitle.style.color = "var(--color-success)";
+                    simTerminalDesc.innerText = "El sistema está operando bajo parámetros estables.";
+                    bitacoraLog += `[OK] Funciones modulares retornando estados óptimos sin novedades.\n`;
+                }
+
+                simTerminalLog.innerText = bitacoraLog;
+            }
+
+            // Asignación de listeners para respuesta en tiempo real
+            rangeCarros.addEventListener("input", refrescarSimulador);
+            rangeAgua.addEventListener("input", refrescarSimulador);
+
+            // Carga inicial limpia
+            refrescarSimulador();
+        });
+    </script>
+</body>
+</html>
